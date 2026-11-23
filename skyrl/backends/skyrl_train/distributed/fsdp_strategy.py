@@ -561,9 +561,16 @@ class FSDPStrategy(DistributedStrategy):
         output_dir: str,
         tokenizer=None,
         export_dtype: Optional[torch.dtype] = None,
+        *,
+        lora_export_format: str = "merged",
         **kwargs,
     ) -> None:
         """Save model in HuggingFace safetensors format using FSDP's full state dict gathering"""
+        if lora_export_format != "merged":
+            raise ValueError(
+                f"LoRA adapter HF export (lora_export_format={lora_export_format!r}) "
+                "currently requires trainer.strategy='megatron'."
+            )
 
         # Step 1: Create output directory (rank 0 only)
         if self.is_rank_0():
