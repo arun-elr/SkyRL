@@ -93,6 +93,7 @@ def test_megatron_strategy_save_hf_model_merged_only(tmp_path, monkeypatch):
         strict=False,
         distributed_save=True,
         save_every_n_ranks=2,
+        weight_dtype=None,
     )
     bridge.hf_pretrained.save_artifacts.assert_called_once_with(out_dir)
     owner.save_hf_configs.assert_called_once_with(owner.hf_config, out_dir, tokenizer)
@@ -164,6 +165,7 @@ def test_megatron_strategy_save_hf_model_both(tmp_path, monkeypatch):
         strict=False,
         distributed_save=False,
         save_every_n_ranks=1,
+        weight_dtype=None,
     )
     bridge.hf_pretrained.save_artifacts.assert_called_once_with(out_dir)
     owner.save_hf_configs.assert_called_once_with(owner.hf_config, out_dir, tokenizer)
@@ -369,6 +371,7 @@ def test_megatron_worker_save_hf_model_forwards_adapter_export_config(monkeypatc
         model=model,
         lora_cls=peft_config,
         _logical_model_path="Qwen/Qwen3-8B",
+        _hf_export_dtype=lambda: None,
         megatron_config=SimpleNamespace(
             hf_export_config=MegatronHFExportConfig(
                 distributed_save=False,
@@ -390,6 +393,7 @@ def test_megatron_worker_save_hf_model_forwards_adapter_export_config(monkeypatc
         tokenizer=tokenizer,
         distributed_save=False,
         save_every_n_ranks=1,
+        export_dtype=None,
         lora_export_format="both",
         peft_config=peft_config,
         base_model_name_or_path="Qwen/Qwen3-8B",

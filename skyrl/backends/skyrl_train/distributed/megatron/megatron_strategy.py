@@ -860,7 +860,9 @@ class MegatronStrategy(DistributedStrategy):
                     # custom Python modules and other artifacts that
                     # save_pretrained() alone does not emit.
                     bridge.hf_pretrained.save_artifacts(work_dir)
-                    self.save_hf_configs(self.config_with_export_dtype(self.hf_config, export_dtype), work_dir, tokenizer)
+                    self.save_hf_configs(
+                        self.config_with_export_dtype(self.hf_config, export_dtype), work_dir, tokenizer
+                    )
                     self.print(f"Successfully saved HF config and tokenizer to {output_dir}")
 
                 self._run_rank0_and_sync(_save_merged_metadata, f"save HF config and tokenizer to {output_dir}")

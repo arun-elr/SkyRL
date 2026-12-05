@@ -53,4 +53,5 @@ def test_fsdp_policy_worker_save_hf_model_allows_merged_default(tmp_path):
         worker.model,
         str(tmp_path / "export"),
         tokenizer=tokenizer,
+        export_dtype=None,
     )
