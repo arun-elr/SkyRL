@@ -292,8 +292,9 @@ async def _control_plane_request(
     try:
         async with session.request(method, url, timeout=timeout, **kwargs) as resp:
             yield resp
-    except asyncio.TimeoutError:
-        raise InferenceServerTimeoutError(method, url, timeout_s) from None
+    except asyncio.TimeoutError as exc:
+        cause = exc if isinstance(exc, aiohttp.ConnectionTimeoutError) else None
+        raise InferenceServerTimeoutError(method, url, timeout_s) from cause
 
 
 def _is_unconfirmed_async_transport_error(exc: BaseException) -> bool:
@@ -302,13 +303,13 @@ def _is_unconfirmed_async_transport_error(exc: BaseException) -> bool:
 
     if isinstance(exc, InferenceServerHTTPError):
         return False
-    if isinstance(exc, (ConnectionRefusedError, socket.gaierror)):
+    # A failed or timed-out connection has not sent the request.
+    if isinstance(exc, (ConnectionRefusedError, socket.gaierror, aiohttp.ClientConnectorError)):
         return False
-    if isinstance(exc, aiohttp.ClientConnectorError):
-        os_err = getattr(exc, "os_error", None)
-        if isinstance(os_err, (ConnectionRefusedError, socket.gaierror)):
-            return False
-        return True
+    if isinstance(exc, aiohttp.ConnectionTimeoutError) or (
+        isinstance(exc, InferenceServerTimeoutError) and isinstance(exc.__cause__, aiohttp.ConnectionTimeoutError)
+    ):
+        return False
     if isinstance(
         exc,
         (
